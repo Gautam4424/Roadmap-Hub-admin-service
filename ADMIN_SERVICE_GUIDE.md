@@ -61,4 +61,25 @@ By deleting the cache keys instead of updating them, we ensure that the system r
 
 ---
 
+## 🛠️ 4. Debugging & Error Log
+
+Maintaining the Admin service required resolving several environment-specific hurdles:
+
+### ❌ 1. Virtual Environment Activation Failure
+- **Problem**: Running `.venv\Scripts\activate` in Windows PowerShell returned an error saying the module could not be loaded.
+- **Cause**: PowerShell has different execution policies for script files compared to the standard command prompt.
+- **Resolution**: Used the `&` operator to explicitly call the script: `& .venv\Scripts\Activate.ps1`, or used the full path to the python executable within the venv.
+
+### ❌ 2. Broken `.venv` (Incomplete Installation)
+- **Problem**: `uvicorn` was reported as "not recognized" even after running `pip install`.
+- **Cause**: An interrupted `python -m venv` command created a "hollow" virtual environment without `pip` or `scripts`.
+- **Resolution**: Forcefully deleted the `.venv` folder and re-ran the environment creation and installation from scratch.
+
+### ❌ 3. Cache Still Showing Old Data
+- **Problem**: After editing a roadmap, the `roadmap-service` (Port 8002) still showed the old title.
+- **Cause**: The Redis cache for the roadmap list (`roadmaps:list:all`) was not being cleared, only the specific roadmap cache was.
+- **Resolution**: Updated the `publish_roadmap` routine to delete both the specific `roadmap:{slug}` key AND the global `roadmaps:list:all` key.
+
+---
+
 **Built for absolute control of RoadmapHub.** 🚀
