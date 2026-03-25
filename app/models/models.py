@@ -22,7 +22,10 @@ class Roadmap(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     estimated_hours: Mapped[int] = mapped_column(Integer, default=0)
     is_published: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), index=True, nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 class RoadmapNode(Base):
     __tablename__ = "roadmap_nodes"
@@ -31,6 +34,8 @@ class RoadmapNode(Base):
     parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("roadmap_nodes.id"), nullable=True)
     title: Mapped[str] = mapped_column(String(255))
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    duration: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    duration_hours: Mapped[float] = mapped_column(Integer, default=0)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
     is_optional: Mapped[bool] = mapped_column(Boolean, default=False)
 
